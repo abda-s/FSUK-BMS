@@ -57,12 +57,14 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define ISENSE_HI_ADC_Pin GPIO_PIN_0
+#define ISENSE_HI_ADC_Pin GPIO_PIN_1
 #define ISENSE_HI_ADC_GPIO_Port GPIOC
-#define ISENSE_LO_ADC_Pin GPIO_PIN_1
+#define ISENSE_LO_ADC_Pin GPIO_PIN_3
 #define ISENSE_LO_ADC_GPIO_Port GPIOC
-#define ISENSE_SUPPLY_ADC_Pin GPIO_PIN_2
-#define ISENSE_SUPPLY_ADC_GPIO_Port GPIOC
+#define ISENSE_SUPPLY_ADC_Pin GPIO_PIN_1
+#define ISENSE_SUPPLY_ADC_GPIO_Port GPIOA
+#define BQ_SPI_RDY_Pin GPIO_PIN_3
+#define BQ_SPI_RDY_GPIO_Port GPIOA
 #define BQ_nCS_Pin GPIO_PIN_4
 #define BQ_nCS_GPIO_Port GPIOA
 #define BQ_SCLK_Pin GPIO_PIN_5
@@ -74,14 +76,12 @@ void Error_Handler(void);
 #define BQ_NFAULT_Pin GPIO_PIN_0
 #define BQ_NFAULT_GPIO_Port GPIOB
 #define BQ_NFAULT_EXTI_IRQn EXTI0_IRQn
-#define BQ_SPI_RDY_Pin GPIO_PIN_1
-#define BQ_SPI_RDY_GPIO_Port GPIOB
-#define CHG_EN_Pin GPIO_PIN_6
-#define CHG_EN_GPIO_Port GPIOC
 #define AMS_OK_MCU_Pin GPIO_PIN_7
 #define AMS_OK_MCU_GPIO_Port GPIOC
 #define BAL_EN_N_Pin GPIO_PIN_8
 #define BAL_EN_N_GPIO_Port GPIOC
+#define CHG_EN_Pin GPIO_PIN_5
+#define CHG_EN_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

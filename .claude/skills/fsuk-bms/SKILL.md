@@ -1,33 +1,35 @@
 ---
 name: fsuk-bms
-description: How to work on the FSUK-BMS repo (Formula Student accumulator BMS, Altium + STM32). Use for any schematic/Altium change, part import, datasheet check, LTspice sim, firmware/CubeMX work, README update or commit in this project.
+description: How to work on the FSUK-BMS repo (Formula Student accumulator BMS, Altium + STM32). Use for any schematic/PCB/Altium change, part import, datasheet check, LTspice sim, firmware/CubeMX work, README update or commit in this project.
 ---
 
 # FSUK-BMS
 
-## User rules
-- Plain factual writing, no hype ("don't larp"), keep all info. Cite sources (datasheet section/table/figure, URLs, rule numbers).
-- Research/read the datasheet before acting or answering; say what was checked and what wasn't.
+## Rules
+- Short, plain, factual; no larping. Chat and every file. Keep all info. Re-read and cut before sending/saving.
+- Every number has a source (datasheet section/table/figure, rule number, URL, file) or a stated measurement. Say what wasn't checked; label inferences. Read `references/mistakes.md` before reviews, audits or numbers.
+- Read the datasheet before acting or answering.
 - Commit/push only when asked. Never put the SDC TDR file in the repo. Never type credentials. No proxy/IP rotation for EasyEDA.
-- Altium: place/import parts freely; wire only when asked. The user edits the same sheet while Claude works: re-read positions right before every change.
-- When the user says stop, stop and wait. Keep messages short; tell the user about anything that failed or was routed around.
-- Use smaller models (haiku/sonnet subagents) for easy, mechanical work (doc edits, file sorting, simple lookups); keep design decisions and Altium scripting in the main session.
+- Altium: place/import parts; wire only when asked. The user edits at the same time: re-read positions right before each change.
+- When the user says stop, stop and wait. Report anything that failed or was worked around.
+- Easy mechanical work (doc edits, file sorting, lookups) can go to haiku/sonnet subagents; design decisions and Altium scripting stay in the main session.
 
-## Repo map (E:\Documents\Racing\FSUK-BMS, GitHub abda-s/FSUK-BMS, branch main)
-- `BMS-Master/` Altium project (`BMS-Master.PrjPcb`, `Sheets/*.SchDoc`), `README.md` (design write-up, Progress/to-do at the end), `docs/sch/*.png`, `docs/power/`, `sim/buck/` (LTspice), `BMS-Master_Schematics.pdf` (user exports via `BMS-Master.OutJob`).
-- `BMS-Module/` second Altium project. `Firmware/BMS-Master/` CubeMX/CubeIDE project (STM32G474RET6), `Firmware/README.md` (pin table, settings).
-- `Reference Docs/` (Shared/Master/Module + reading guide). Markdown versions of every PDF in `Reference Docs/MD Conversions/<same path>/`; read those first.
-- `tools/pdf2md.py` (PDF to Markdown, GPU), `tools/emf2png.ps1` (schematic image capture).
+## Repo (E:\Documents\Racing\FSUK-BMS, GitHub abda-s/FSUK-BMS, main)
+- `BMS-Master/`: Altium project (`BMS-Master.PrjPcb`, `Sheets/*.SchDoc`, `BMS-Master-PCB.PcbDoc`), `README.md` (write-up; Progress/to-do at the end), `docs/`, `sim/buck/` (LTspice), `BMS-Master_Schematics.pdf` (user exports via `BMS-Master.OutJob`).
+- `BMS-Module/`: second Altium project. `Firmware/BMS-Master/`: CubeMX/CubeIDE (STM32G474RET6); `Firmware/README.md` pin table.
+- `Reference Docs/` (Shared/Master/Module). Markdown copies in `Reference Docs/MD Conversions/<same path>/`: read those first.
+- `tools/pdf2md.py` (PDF to Markdown, GPU), `tools/emf2png.ps1` (schematic capture).
 
-## Where to look
-- Altium scripting patterns, part import, schematic images: `references/altium.md`.
-- Every Altium script failure so far (read before writing a script, append after a new failure): `references/script-errors.md`.
-- Design decisions, pin map, part numbers, open items: `references/design.md`.
-- LTspice, CubeMX/CubeIDE, pdf2md/GPU, the OCR book project, git: `references/tools.md`.
+## References
+- `references/mistakes.md`: every correction the user made.
+- `references/altium.md`: MCP tools, busy check, reading PCB rules, script patterns, part import, images.
+- `references/script-errors.md`: every script failure. Read before a script; append after a new one.
+- `references/design.md`: design facts, pins, parts, open items.
+- `references/tools.md`: LTspice, CubeMX/CubeIDE, pdf2md, OCR project, git.
 
 ## Workflow
-1. Before an Altium script: read `references/script-errors.md` and the API reference for anything new. Read-only check first, then modify, save, compile, and quote the resulting nets.
-2. Before bulk moves/renames: dump pin->net to a file, change, dump again, `diff` (must be identical).
-3. After a schematic change the README shows: recapture its image (no notes), update the section text with datasheet references, update Progress (Done one-liners, new to-dos). Check to-dos against the actual sheets before ticking.
-4. Datasheet questions: open the `.md` in `MD Conversions`, then a rendered page (pymupdf) for merged-cell tables or figures.
-5. Commit when asked: `git status`, check nothing sensitive/build output, one clear message ending with the Co-Authored-By line, push.
+1. Altium script: busy check, read `script-errors.md` and the API docs for anything new, read-only script first, then modify, save, compile, quote the resulting nets. PCB rules: use altium.md "Reading PCB rules", not `get_pcb_rules`.
+2. Bulk moves/renames: dump pin->net, change, dump again, `diff` (must match).
+3. Schematic change shown in the README: recapture the image (no notes), update the text with sources, update Progress. Check to-dos against the sheets before ticking.
+4. Datasheets: the `.md` in `MD Conversions`; render the page (pymupdf) for merged-cell tables and figures.
+5. Commit when asked: `git status`, nothing sensitive or build output, one clear message with the Co-Authored-By line, push.

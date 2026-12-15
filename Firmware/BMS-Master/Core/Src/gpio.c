@@ -54,7 +54,16 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(BQ_nCS_GPIO_Port, BQ_nCS_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, CHG_EN_Pin|AMS_OK_MCU_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(AMS_OK_MCU_GPIO_Port, AMS_OK_MCU_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(CHG_EN_GPIO_Port, CHG_EN_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : BQ_SPI_RDY_Pin */
+  GPIO_InitStruct.Pin = BQ_SPI_RDY_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(BQ_SPI_RDY_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : BQ_nCS_Pin */
   GPIO_InitStruct.Pin = BQ_nCS_Pin;
@@ -69,24 +78,25 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(BQ_NFAULT_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : BQ_SPI_RDY_Pin */
-  GPIO_InitStruct.Pin = BQ_SPI_RDY_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(BQ_SPI_RDY_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : CHG_EN_Pin AMS_OK_MCU_Pin */
-  GPIO_InitStruct.Pin = CHG_EN_Pin|AMS_OK_MCU_Pin;
+  /*Configure GPIO pin : AMS_OK_MCU_Pin */
+  GPIO_InitStruct.Pin = AMS_OK_MCU_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+  HAL_GPIO_Init(AMS_OK_MCU_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : BAL_EN_N_Pin */
   GPIO_InitStruct.Pin = BAL_EN_N_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(BAL_EN_N_GPIO_Port, &GPIO_InitStruct);
+
+  /*Configure GPIO pin : CHG_EN_Pin */
+  GPIO_InitStruct.Pin = CHG_EN_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(CHG_EN_GPIO_Port, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
   HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);

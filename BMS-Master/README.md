@@ -40,6 +40,7 @@ sources. The Altium sheet is in brackets.
   - [LDOs (+5V, +3V3)](#ldos-5v-3v3)
   - [Power indicator LEDs](#power-indicator-leds)
 - [Connectors](#connectors) (`Connectors.SchDoc`)
+- [PCB trace widths](#pcb-trace-widths)
 - [Test points](#test-points)
 - [Progress](#progress): what's done and the to-do list
 
@@ -397,9 +398,9 @@ test, which is well above the 1209 Vrms required.
   change too.
 - **PCB spacing is a layout job.** On this board the two pad rows of the
   transformer are the TS/LV boundary. Measured on the placed footprint in
-  Altium: **6.4 mm** pad edge to pad edge (pads 1–3 end at x 149.58 mm, pads
-  4–6 start at x 155.98 mm). The earlier estimate from the datasheet land
-  pattern was 4.5 mm. 6.4 mm meets 4.0 mm with conformal coating and the
+  Altium: **6.5 mm** copper edge to copper edge (pad size, not the mask
+  opening). The earlier estimate from the datasheet land
+  pattern was 4.5 mm. 6.5 mm meets 4.0 mm with conformal coating and the
   3.0 mm clearance, but not 20 mm uncoated. **This board needs conformal coating**, or a slot under the
   transformer. Mark the TS and LV areas on the silkscreen, as EV 4.3.6
   requires.
@@ -728,14 +729,14 @@ that board: **12 V = OK, 0 V = open the SDC**.
 
 ![AMS_OK driver schematic (AMS_SDC.SchDoc)](docs/ams-ok/ams-ok-driver.png)
 
-Q1 = AO3401A (12 V high-side switch), Q2 = AO3400A (level shift), 2K2 = output short-circuit limit.
+Q1 = AO3401A (12 V high-side switch), Q2 = AO3400A (level shift). Q1's drain goes straight to J1 pin 3: the 2K2 output resistor (R36) was removed after a discussion with the SDC team (2026-12). The driver image above still shows it.
 
 | Case | Result |
 |---|---|
 | MCU says OK | Q1 on, Q2 on, `AMS_OK` = 12 V |
 | MCU says fault, MCU reset, BMS unpowered | 100k holds Q1 off, Q2 off, 0 V = SDC opens |
 | Wire broken | SDC board pull-down reads 0 V = SDC opens |
-| Short to GND | 0 V = SDC opens, 2K2 limits the current to 5.5 mA |
+| Short to GND | 0 V = SDC opens. With R36 removed, the current through Q1 is limited only by Q1 itself and F1 (1 A slow-blow) |
 
 **Why two MOSFETs:** a MOSFET switches on gate minus source (V_GS).
 - One P-MOSFET: its source is at 12 V, so a 3.3 V pin can never pull the gate high enough to turn it off.
@@ -771,7 +772,7 @@ Inputs: STM32G474 V_OH ≥ V_DD − 0.4 = **2.9 V** up to **8 mA** (DS12288 Tabl
 - Power-up glitch through C_rss as the 12 V rail ramps: 100k × 50 pF × 12 V/1 ms = **60 mV**.
 - **100k chosen:** wastes only 3.3 V / 101k = 33 µA when on.
 
-**Output resistor 2K2 (0805, UNI-ROYAL 0805W8F2201T5E, LCSC C17520).**
+**Output resistor 2K2 (R36): removed (2026-12, after the discussion with the SDC team).** The reasoning below is kept as the record of why it was there.
 `AMS_OK` leaves the board on a cable. If that wire touches GND or the chassis,
 nothing else limits the current through Q1. A resistor limits it at once (a
 PTC would let amps through until it trips).
@@ -791,7 +792,7 @@ Values agreed with the SDC team (their input takes anything from 3 to 12 V):
 | Item | Value |
 |---|---|
 | Signal | `AMS_OK`, one wire, for the driving SDC and the charging SDC |
-| OK | High, LV supply level (12 V nominal, ≥ 9.8 V at their input) |
+| OK | High, LV supply level (12 V nominal; no series resistor since R36 was removed) |
 | Fault | Low, 0 V |
 | Their input | Pull-down to GND, 10k–100k, so a broken wire or a dead BMS reads 0 V = fault |
 | Their threshold | ~6 V |
@@ -834,7 +835,7 @@ Front panel and dimensions (inches), from the Manzanita datasheet.
 - **RJ12:** 1 `+5V_REGBUS`, 2 `REGBUS_STOP`, 4 `GND_REGBUS`. 3, 5, 6 unused.
 - **Connector:** J3, CONNFLY DS1133-S60BPX (C77859), ordered online, see [J3](#j3-charger-reg-bus-ts-side).
 - **Opto isolation (EV 1.2.1, max TS 403 V):** the PC817B is the TS/LV barrier. Test voltage 5000 Vrms > 1209 Vrms ✅, working voltage V_IORM 630 V peak > 403 V ✅, insulation 5×10¹⁰ Ω > 0.2 MΩ ✅. While charging the Reg Bus side also swings to the mains peak (230 V + 10 % ≈ 360 V peak), still < 630 V. A reinforced opto is not required.
-- **PCB (EV 4.3.6, 300–600 V):** 3.0 mm clearance and 20 mm creepage, or 4.0 mm with conformal coating. No opto package gives 20 mm, so coat it or slot under it, like the transformer. Measured on the placed footprint: 7.0 mm between the pad rows, so ≥ 4 mm passes.
+- **PCB (EV 4.3.6, 300–600 V):** 3.0 mm clearance and 20 mm creepage, or 4.0 mm with conformal coating. No opto package gives 20 mm, so coat it or slot under it, like the transformer. Measured on the placed footprint: 7.1 mm copper to copper between the pad rows, so ≥ 4 mm passes.
 
 This is the soft stop. The hard stop is the AMS opening the charging shutdown circuit (EV 7.2).
 
@@ -917,7 +918,7 @@ battery (12 V nominal, up to ~16 V while charging).
 |---|---|---|---|
 | Buck input: 1.93 W / 12 V (0.91 W typical) | Power | 161 mA | 76 mA |
 | AMS_OK driver: Q1 gate divider 12 V / 20k | AMS_SDC | 0.6 mA | 0.6 mA |
-| AMS_OK output into the SDC pull-down (2K2 + 10k worst) | AMS_SDC | 1.0 mA | 0.1 mA |
+| AMS_OK output into the SDC pull-down (12 V / 10k worst, 100k typical) | AMS_SDC | 1.2 mA | 0.12 mA |
 | Power LED LED1 (10k from +12V) | Power | 1.0 mA | 1.0 mA |
 | **Total from the LV supply** | | **≈ 164 mA, 2.0 W** | **≈ 78 mA, 0.9 W** |
 
@@ -1585,7 +1586,7 @@ J1–J3 are **right-angle**: the cable plugs in parallel to the PCB. J4 is only 
 
 | Ref | Connector | Pins | Side | Contents |
 |---|---|---|---|---|
-| J1 | Molex Micro-Fit 3.0, 2×8, right-angle | 16 (14 used) | LV | LV power, CAN1, CAN2, AMS_OK, current sensor |
+| J1 | Molex Micro-Fit 3.0, 2×8, right-angle | 16 (all used, 7 GND) | LV | LV power, CAN1, CAN2, AMS_OK, current sensor |
 | J2 | Molex Micro-Fit 3.0, 2-pin, right-angle | 2 | TS | Daisy chain to the BMS-Modules (COMH) |
 | J3 | CONNFLY DS1133-S60BPX RJ12 6P6C, right-angle | 6 (3 used) | TS | Charger Reg Bus |
 | J4 | 2×5 1.27 mm boxed header, vertical | 10 | LV | SWD debug (ST-LINK) |
@@ -1639,24 +1640,36 @@ Board header (left) and cable receptacle (right).
 |---|---|---|---|
 | 1 | `LV_IN` | LV battery (or the charging battery) | 11–16 V, up to 160 mA, into the [input protection](#lv-input-protection) |
 | 2 | GND | LV battery − | |
-| 3 | `CAN1_P` (CAN_H) | CAN1 (full telemetry) | Twisted pair with pin 4 |
-| 4 | `CAN1_N` (CAN_L) | CAN1 | |
-| 5 | GND | CAN1 reference | |
-| 6 | `CAN2_P` (CAN_H) | CAN2 (summary to ECU/dashboard) | Twisted pair with pin 7 |
-| 7 | `CAN2_N` (CAN_L) | CAN2 | |
-| 8 | GND | CAN2 reference | |
-| 9 | `AMS_OK` | SDC board input | 12 V = OK, through the 2K2 output resistor |
-| 10 | GND | SDC ground | Return for `AMS_OK` |
-| 11 | `+5V` | Current sensor supply | About 20 mA |
-| 12 | GND | Current sensor ground | |
-| 13 | `ISENSE_HI` | DHAB S/124 output | 0–5 V, ratiometric to pin 11 |
-| 14 | `ISENSE_LO` | DHAB S/124 output | 0–5 V |
-| 15, 16 | — | spare | |
+| 3 | `AMS_OK` | SDC board input | 12 V = OK, straight from Q1's drain (R36 removed) |
+| 4 | GND | SDC ground | Return for `AMS_OK` |
+| 5 | GND | spare ground | The pin to free up if another signal is needed |
+| 6 | GND | CAN1 reference | |
+| 7 | `CAN1_N` (CAN_L) | CAN1 (full telemetry) | Twisted pair with pin 15 |
+| 8 | `CAN2_N` (CAN_L) | CAN2 (summary to ECU/dashboard) | Twisted pair with pin 16 |
+| 9 | GND | spare ground | Between `LV_IN` and `+5V` |
+| 10 | `+5V` | Current sensor supply | About 20 mA |
+| 11 | GND | Current sensor ground | |
+| 12 | `ISENSE_LO` | DHAB S/124 output | 0–5 V |
+| 13 | `ISENSE_HI` | DHAB S/124 output | 0–5 V, ratiometric to pin 10 |
+| 14 | GND | CAN2 reference | |
+| 15 | `CAN1_P` (CAN_H) | CAN1 | |
+| 16 | `CAN2_P` (CAN_H) | CAN2 | |
 
-Pin numbers match the J1 symbol on `Connectors.SchDoc` (pins 1–8 in one row,
-9–16 in the other).
-Each function has its own ground next to it, and CAN H/L sit on adjacent
-pins so the twisted pairs stay twisted up to the connector.
+Pin numbers match the J1 symbol on `Connectors.SchDoc`: pins 1–8 are the row
+nearest the board edge, 9–16 the inner row, with 9 behind 1. Which GND pin
+serves which cable is our choice; they are all one net.
+
+Pinout changed 2026-12-12, for routing and for a safer `AMS_OK`:
+
+- **Order follows the board:** power and `AMS_OK` on the left, the sensor in the
+  middle, CAN on the right. Straight lines from each signal pin to its first
+  part have no crossings; before, both CAN1 lines crossed both `ISENSE` lines.
+- **`AMS_OK` is not next to `LV_IN`:** 12 V on `AMS_OK` means OK, so a short to
+  `LV_IN` would hide a BMS trip. Pins 2, 4 and 11 around it are GND. `+5V` also
+  has only GND next to it (2, 9, 11).
+- **CAN H/L sit on adjacent pins** (one above the other), so the twisted pairs
+  stay twisted up to the connector.
+- **Any cable made to the old pinout must be re-pinned.**
 
 ### J2: daisy chain (TS side)
 
@@ -1731,6 +1744,20 @@ the box keys the cable.
 
 Keep PA13, PA14, PB3 and NRST free when assigning GPIOs.
 
+### J5: UART debug header
+
+BOOMELE 2.54-1*3P, 1×3 2.54 mm pin header, through-hole, LCSC C49257 (336,440 in stock,
+2026-12-12). On `MCU_STM32.SchDoc`, wired with net labels. Optional: J4 already gives SWD and SWO.
+
+| Pin | Net | STM32G474 |
+|---|---|---|
+| 1 | GND | — |
+| 2 | `UART_RX` | PA10, pin 44 (USART1_RX, DS12288) |
+| 3 | `UART_TX` | PA9, pin 43 (USART1_TX, DS12288) |
+
+3.3 V logic. No supply pin, so a USB-serial adapter can't feed `+3V3`. Cross the wires:
+J5 TX to the adapter's RX, J5 RX to its TX.
+
 ### Layout notes
 
 - **Board edge:** right-angle connectors (J1–J3) sit on the board edge, mating
@@ -1756,8 +1783,8 @@ Placement review of the per-sheet blocks (2026-11-18), measured from pad
 positions in `BMS-Master-PCB.PcbDoc`:
 
 - **Copper clearance:** no two pads on different nets are closer than 0.2 mm
-  (rule 0.127 mm). The overlaps Altium's placement check reports are silkscreen
-  and designator boxes.
+  (U1, 0.3 mm pads on 0.5 mm pitch; the clearance rule allows 0.15 mm SMD pad to SMD pad). Altium's placement check flagged 45 close or overlapping
+  pairs; most look like silkscreen, but this was not confirmed by a DRC.
 - **MCU decoupling (DS12288 §5.1.6 Figure 16):** one 100 nF per VDD pin within
   1.6–2.1 mm: C5 → pin 1 (VBAT), C6 → 16, C3 → 32, C2 → 48, C4 → 64. VDDA/VREF+
   (pins 29/28): C10 100 nF at 1.9 mm, C8 3.1 mm, C9 4.6 mm, C7 6.4 mm,
@@ -1766,28 +1793,150 @@ positions in `BMS-Master-PCB.PcbDoc`:
   (C19 1.5 mm from VIN), L1 below SW, output caps after L1, FB divider and
   C20 at FB on the far side from L1, BST and SS caps at their pins.
 - **Stack:** one straight line U7 → R22/R28 + caps → R21/R30 → D4 → T1 → J2,
-  COMH pins facing T1. T1 pad rows 6.4 mm apart.
+  COMH pins facing T1. T1 pad rows 6.5 mm apart (copper).
 - **CAN2:** U5 → split termination → C31/C33 → TVS U6 → test points, in that
-  order; supply caps 1.5–1.7 mm from their pins.
-- **ISENSE, SDC, CHG:** compact, every link under 2 mm. U8 pad rows 7.0 mm
-  apart.
+  order; VCC/VIO caps at the transceiver (C28 1.7 mm from pin 5; C29/C30 further from
+  pin 3).
+- **ISENSE, SDC, CHG:** compact, but not every link is short: D3 5.5–6.5 mm,
+  R34 to Q1 3.8 mm, R32 to J3 4.0 mm (R36 since removed). U8 pad rows 7.1 mm
+  apart (copper).
 
 Open items are in [To do → PCB](#to-do).
 
+## PCB trace widths
+
+Set 2026-12-11/12 and read back from `BMS-Master-PCB.PcbDoc`. Two kinds of
+width: by current (power nets) and by impedance (differential pairs).
+Everything else uses the default.
+
+### Stackup used
+
+JLCPCB 4-layer, 1.6 mm (their standard 7628 build), as stored in the PCB
+(read in mils): outer copper 35 µm, inner 15.2 µm, prepreg 0.210 mm
+(εr 4.4), core 1.065 mm (εr 4.6). Int1 and Int2 are both GND (BQ79600 DS
+§10.1.1).
+
+### Width by current
+
+1. **Current per net** from the [Power budget](#power-budget) worst case.
+   The input path is sized for the fuse instead (F1, 1 A slow-blow), so the
+   fuse opens before a trace overheats (our reasoning, not a standard).
+2. **Heating width** from the IPC-2221 §6.2 formula
+   I = k·ΔT^0.44·A^0.725 (A in mil², k = 0.048 outer, 0.024 inner), ΔT = 10 °C:
+
+   | Current | Outer (35 µm) | Inner (15.2 µm) |
+   |---|---|---|
+   | 0.07 A (one TCAN1042) | 0.01 mm | 0.05 mm |
+   | 0.18 A (+12V load) | 0.03 mm | 0.17 mm |
+   | 0.24 A (+6V94) | 0.04 mm | 0.25 mm |
+   | 1.0 A (F1) | 0.30 mm | 1.80 mm |
+
+3. **Margin for manufacturing**, multiplied together:
+
+   | Source of error | Value | Source | Width factor |
+   |---|---|---|---|
+   | Track width | ±20 % | JLCPCB rigid capabilities, "Track width tolerance" | 1/0.8 = 1.25 |
+   | Outer copper | 35 µm nominal, 33.4 µm min | IPC-6012E Table 3-15, Class 2 (via Würth design rules) | 1.05 |
+   | Inner copper | 15.2 µm nominal, 11.4 µm min | IPC-6012E Table 3-14 (via Würth design rules) | 1.33 |
+   | Current derating | 10 % (15 % only for boards ≤ 0.8 mm) | IPC-2221, as quoted by Altium | 1.1^(1/0.725) = 1.14 |
+
+   Total: **×1.49 outer, ×1.90 inner**. Without the derating, ×1.31 and ×1.67.
+   The 33.4 µm outer minimum assumes JLCPCB builds "1 oz finished" from
+   1/2 oz foil plus plating (not confirmed). IPC-2221 is the conservative
+   method (Altium: IPC-2152 gives narrower widths); IPC-2152 itself was not read.
+
+4. **Result:** 1 A needs 0.45 mm outer, 3.4 mm inner, so the input path stays
+   on the outer layers. The rails need 0.06 mm outer, 0.48 mm inner; the
+   0.3 mm minimum below is set for decoupling inductance, not heat (our
+   choice, no source).
+
+### Width rules
+
+| Rule | Nets | Min / Preferred / Max | Layers | Priority |
+|---|---|---|---|---|
+| `W_NECK` | class `RAILS` and `GND` inside rooms `NECK_U1`, `NECK_U7` | 0.2 / 0.3 / 2 mm | all | 1 |
+| `W_GND` | `GND` outside those rooms (0.2 min: the track between the CAN caps C31–C33 stays 0.25 mm) | 0.2 / 0.4 / 2 mm | all | 2 |
+| `W_RAILS` | class `RAILS`: `+3V3`, `+5V`, `+6V94` | 0.3 / 0.4 / 2 mm | all | 3 |
+| `W_PWR_IN` | class `PWR_IN`: `LV_IN`, `LV_FUSED`, `+12V` | 0.5 / 0.6 / 2 mm | Top, Bottom (rule `PWR_IN`) | 4 |
+| `W_AMS_OK` | `AMS_OK` (1.2 mA normally; a short to GND is limited only by F1) | 0.5 / 0.6 / 2 mm | all | 5 |
+| `Width` | all other nets (< 10 mA each) | 0.2 / 0.25 / 1 mm | all | 6 |
+
+`W_NECK` narrows the rails and GND at the U1 (0.3 mm) and U7 (0.364 mm) pads. The rooms
+reach 0.5 mm past the parts, except the left side of `NECK_U7`, which stops at x = 82.70 mm and leaves out the +5V pins (our choice; the nearest cap pad is 0.67 mm from U1).
+Method: Altium KB "Automatic Trace Width Reduction in Connector Escape Areas".
+
+`BUCK_SW` (U2.5, C15.2, L1.1) is a copper pour, as in TPS62933F datasheet
+SLUSEA4D Figure 12-2, not a width rule. Interactive routing uses the
+preferred width when Preferences → PCB Editor → Interactive Routing →
+Track Width Mode = Rule Preferred (from Altium docs).
+
+### Differential pairs
+
+Width and gap come from Altium's impedance profiles (Layer Stack Manager →
+Impedance, field solver with solder mask), Top and Bottom only.
+
+| Profile | Pairs | Target | Width | Gap | Result |
+|---|---|---|---|---|---|
+| D120 | `CAN1`, `CAN2` (class `CAN_DP`) | 120 Ω | 0.164 mm | 0.30 mm | 119.95 Ω |
+| D100 | `COMH`, `COMH_T`, `ISO_COMH` (class `COM_DP`) | 100 Ω | 0.241 mm | 0.25 mm | 100.04 Ω |
+
+- **120 Ω for CAN** matches the ISO 11898 cable (TCAN1042 DS). Common
+  practice; TI gives no board target.
+- **100 Ω for COM** is our choice. TI gives no impedance, width, gap or
+  length (BQ79600 DS §10.1.4, SLUAA16A §2.4, SLVAEP4 §9). Its circuit
+  (51 Ω series, 1 kΩ termination, 100 pF per line, ~1 Mbps) has no Z0
+  termination, so "matching impedance" is read as P and N equal (our reading).
+- **Gap** was chosen first; the solver then set the width. 0.25–0.3 mm keeps
+  the narrowest finished CAN trace at 0.131 mm (−20 %), above JLCPCB's 0.09 mm.
+- **GND pour beside the pairs (calculated 2026-12-15):** 2D field calculation on this stackup. Without the pour it gives
+  100.3 Ω (COM) and 120.3 Ω (CAN), against Altium's 100.04 and 119.95. Solder mask assumed 25 µm, εr 3.5,
+  picked to fit Altium's values. GND on both sides on Top:
+
+  | Gap to GND | COM | CAN |
+  |---|---|---|
+  | 0.20 mm | 97.0 Ω | 115.9 Ω |
+  | 0.25 mm | 98.3 Ω | 117.6 Ω |
+  | 0.30 mm | 99.0 Ω | 118.6 Ω |
+  | **0.40 mm** (chosen) | **99.8 Ω** | **119.6 Ω** |
+  | 0.60 mm | 100.1 Ω | 120.1 Ω |
+
+  0.40 mm costs under 1 %, 0.25 mm 2 %. A ±20 % trace width alone moves COM from 89 to 113 Ω (same calculation).
+- **Rules** `DP_CAN` and `DP_COM` (impedance-driven). Min/max are a band
+  around the profile value (our choice): CAN width 0.12–0.20 mm, gap
+  0.25–0.30 mm; COM width 0.20–0.28 mm, gap 0.20–0.30 mm. Max uncoupled
+  length: CAN 30 mm (our choice), COM 12.7 mm (Altium default).
+- Without JLCPCB impedance control, the ±10 % impedance tolerance does not
+  apply; the spread follows the ±20 % width tolerance (not calculated).
+
+### Not checked
+
+- JLCPCB's own impedance calculator (no width shown without sign-in).
+- JLCPCB's actual copper thickness against IPC-6012 Class 2.
+- Voltage drop along traces; Altium Power Analyzer (separate licence) was not used.
+- Currents on the TS-side nets (`+5V_REGBUS`, `GND_REGBUS`, `REGBUS_STOP`); they use the default width.
+
+Sources: [JLCPCB rigid PCB capabilities](https://jlcpcb.com/capabilities/pcb-capabilities),
+[Würth Elektronik basic design rules](https://www.we-online.com/files/pdf1/basic-design-rules-0423-cbt-en.pdf)
+(IPC-6012E Tables 3-14/3-15),
+[Altium: IPC-2221 calculator](https://resources.altium.com/p/ipc-2221-calculator-pcb-trace-current-and-heating),
+[Altium: IPC-2221 vs 2152](https://resources.altium.com/p/ipc-2221-vs-2152-truth-about-pcb-trace-current-ratings),
+BQ79600 DS, SLUAA16A, SLVAEP4, TCAN1042 DS, SLUSEA4D.
+
 ## Test points
 
-20 surface-mount test points (Keystone 5015, LCSC C2906768) are placed across
+13 surface-mount test points (Keystone 5015, LCSC C2906768) are placed across
 the board for bring-up and probing. Each is a single-pin SMD loop, tied to its
 net by a net label.
 
 | Sheet | Designators | Nets |
 |---|---|---|
 | Power | TP1–TP5 | `+12V`, `+6V94`, `+5V`, `+3V3`, `GND` |
-| MCU_STM32 | TP6–TP15 | `BQ_SCLK`, `BQ_MOSI`, `BQ_MISO`, `BQ_nCS`, `BQ_NFAULT`, `BQ_SPI_RDY`, `MCU_NRST`, `BAL_EN_N`, `CHG_EN`, `GND` |
+| MCU_STM32 | TP12, TP13, TP15 | `MCU_NRST`, `BAL_EN_N`, `GND` |
 | Current_Sense | TP16, TP17 | `ISENSE_HI`, `ISENSE_LO` |
 | AMS_SDC | TP18 | `AMS_OK` |
 | CAN (→ CAN1, CAN2) | TP19, TP20 | `CAN_P`, `CAN_N` |
 
+Removed 2026-12-12 (schematic and PCB): TP6–TP11 and TP14 (`BQ_SCLK`, `BQ_MOSI`, `BQ_MISO`, `BQ_nCS`, `BQ_NFAULT`, `BQ_SPI_RDY`, `CHG_EN`).
 Deliberately left without test points: the crystal nets (a probe loads the
 oscillator), the daisy chain / `ISO_COMH` (TS side, reachable at J2), the
 charger Reg Bus (mains potential) and SWD (already on J4). The 5015 footprint
@@ -1835,20 +1984,20 @@ library).
 - [x] Old notes on `CAN.SchDoc` and `Current_Sense.SchDoc` updated
 - [x] CAN termination per channel decided
 - [x] `MCU_STM32.SchDoc`: reset pushbutton on NRST (XKB TS-1187A-B-A-B, LCSC C318884)
-- [x] `Connectors.SchDoc` notes: J1 contents and spare pins 15–16, CAN pairs on adjacent pins, J2/J3 on the TS side (EV 4.3.5, Table 5 spacing, never tie `GND_REGBUS` to GND), RJ12 pins 3/5/6 unused, J4 debug only
+- [x] `Connectors.SchDoc` notes: J1 contents, CAN pairs on adjacent pins, J2/J3 on the TS side (EV 4.3.5, Table 5 spacing, never tie `GND_REGBUS` to GND), RJ12 pins 3/5/6 unused, J4 debug only
 - [x] Notes in the boxes on `MCU_STM32.SchDoc` (pin map, inputs, outputs, SPI/SWD, balancing switch) and `Power.SchDoc` (input protection, buck output range and caps, LDO caps)
 - [x] Differential pairs: nets renamed to `_P`/`_N` (`CAN_P/N`, `CAN1_P/N`, `CAN2_P/N`, `COMH_P/N`, `ISO_COMH_P/N`) and directives placed; compile shows 4 pairs
 - [x] `Top.SchDoc`: net labels `CAN1_P`, `CAN1_N`, `CAN2_P`, `CAN2_N` on the CAN wires; pairs are now named `CAN1`, `CAN2`, `COMH`, `ISO_COMH`
 - [x] Sheets tidied: boxes, titles and notes on `CAN.SchDoc` (from MCU, transceiver, bus), `Current_Sense.SchDoc` (sensor input, dividers, to MCU, sensor supply) and `Stack_Interface.SchDoc` (BQ79600-Q1 bridge, COMH filter/ESD/isolation); `Charger.SchDoc` and `AMS_SDC.SchDoc` are small and keep their notes without boxes
 - [x] `Top.SchDoc`: "Harnesses" note explaining the rule and each harness (`CAN_MCU`, `BQ97600_SPI`, `ISENSE_ADC`, `SWD`)
-- [x] Project annotated: one sequence per prefix, sheet by sheet (MCU, Power, CAN, Current_Sense, Stack_Interface, Charger, AMS_SDC), top to bottom then left to right; J1–J4 kept. C1–C46, R1–R38 (R29 removed), U1–U8, D1–D4, Q1–Q2, SW1–SW2, F1, L1, T1, X1. CAN parts compile as `U5_CAN1`/`U5_CAN2` etc.; 127 physical parts, no duplicates
-- [x] CAN, ADC and memory checked in CubeMX and DS12288: STM32G474RET6 (512 KB flash), FDCAN1 + FDCAN2 at 500 kbit/s, ADC1 slow channels IN6–IN8 with 247.5-cycle sampling, see [`Firmware/README.md`](../Firmware/README.md#settings)
+- [x] Project annotated: one sequence per prefix, sheet by sheet (MCU, Power, CAN, Current_Sense, Stack_Interface, Charger, AMS_SDC), top to bottom then left to right; J1–J4 kept. C1–C46, R1–R38 (R29 removed; R36 removed later, 2026-12), U1–U8, D1–D4, Q1–Q2, SW1–SW2, F1, L1, T1, X1. CAN parts compile as `U5_CAN1`/`U5_CAN2` etc.; 127 physical parts, no duplicates
+- [x] CAN, ADC and memory checked in CubeMX and DS12288: STM32G474RET6 (512 KB flash), FDCAN1 + FDCAN2 at 500 kbit/s, ADC1 IN7/IN9/IN2 (PC1/PC3/PA1, pins 9/11/13 since 2026-12-11) with 247.5-cycle sampling, see [`Firmware/README.md`](../Firmware/README.md#settings)
 - [x] 42 Celestial-library passives re-imported as EasyEDA/LCSC parts (LCSC BOM codes on every R and C)
 - [x] `MCU_STM32.SchDoc`: crystal X1 swapped to the 5032 SMD SCTF SX5A20.000F2010F30G (C5830635) with 12 pF C0G load caps C13/C14, see [Crystal](#crystal)
 - [x] Test points added (TP1–TP20, Keystone 5015), see [Test points](#test-points)
 - [x] `Power.SchDoc`: power indicator LEDs on +12V, +6V94, +5V, +3V3 (KT-0603R red, ~1 mA each), see [Power indicator LEDs](#power-indicator-leds)
-- [x] PCB document `BMS-Master-PCB.PcbDoc` created; design imported by ECO (152 footprints, 71 nets, diff pairs `CAN1`, `CAN2`, `COMH`, `ISO_COMH`, component classes only for the `CAN` sheet)
-- [x] PCB: 4-layer JLCPCB stackup (JLC04161H-7628, 1.6 mm) and JLCPCB design rules set (clearance 0.127 mm, track 0.2/0.3/1.0 mm, via 0.45/0.6/1.0 mm with 0.2/0.3/0.5 mm hole, polygon direct connect, mask 0.05 mm)
+- [x] PCB document `BMS-Master-PCB.PcbDoc` created; design imported by ECO (152 footprints, 71 nets, diff pairs `CAN1`, `CAN2`, `COMH`, `ISO_COMH`)
+- [x] PCB: 4-layer stackup and design rules set. Read back 2026-12-02: 1.586 mm, outer copper 35 µm, inner 15.2 µm, prepreg 0.210 mm (εr 4.4), core 1.065 mm (εr 4.6); clearance matrix (track–track 0.127, SMD–SMD 0.15, TH pad 0.2, via–via 0.127, polygon 0.25, hole 0.25 mm), track 0.2/0.3/1.0 mm, via 0.45/0.6/1.0 mm with 0.2/0.3/0.5 mm hole, polygon relief connect, mask expansion 0.05 mm. Changes needed to match JLCPCB's capability page are in To do → PCB
 - [x] PCB: per-sheet placement blocks for MCU, PWR, STACK, CAN2, ISENSE, SDC and CHG (CAN1 still to do), see [PCB layout status](#pcb-layout-status)
 
 ### To do
@@ -1879,21 +2028,79 @@ Next PCB version (v2):
 
 PCB:
 
-- [ ] Place `CAN1` (copy the `CAN2` block, e.g. with Room copy formats)
-- [ ] `R37` (1k, Q2 gate resistor, AMS_SDC): change the footprint from 0805 to 0402 like the rest of the block. It only sees 3.3 V (2.9 mA peak, ~8 mW), so 0805 buys nothing. `R36` (2K2) stays 0805: it takes the full LV voltage if `AMS_OK` is shorted (94 mW at 14.4 V, see [AMS_OK signal](#ams_ok-signal-to-the-sdc))
-- [ ] MCU block: move `C12` (NRST cap) next to U1 pin 7; it is 10 mm away beside SW2 (DS12288 Figure 27)
-- [ ] MCU block: move X1 ~2 mm closer to OSC_IN/OSC_OUT (pins 5/6, now ~6.6 mm)
+- [x] Place `CAN1` (copy the `CAN2` block, e.g. with Room copy formats)
+- [x] `R37` (1k, Q2 gate resistor, AMS_SDC) is now 0402: UNI-ROYAL 0402WGF1001TCE, LCSC C11702 (1k ±1 %, 62.5 mW, 50 V), replacing 0805W8F1001T5E (C17513), 2026-12-11. It sees 2.9 mA peak, ~8 mW. Same nets (`AMS_OK_MCU` to U1.39, `NetQ2_1`); schematic UniqueId kept so Import Changes swaps the footprint in place
+- [x] MCU block: move `C12` (NRST cap) next to U1 pin 7; was 12.7 mm, now 0.94 mm (C12.2 to U1.7, 2026-12-12) (DS12288 Figure 27 note 3: "as close as possible")
+- [ ] MCU block: X1 is 7.47/7.64 mm (pad edges; 9.38/9.60 centres, 2026-12-12) from OSC_IN/OSC_OUT (pins 5/6); DS12288 HSE section says "as close as possible", no number
 - [ ] MCU block: GND via right at `C5`'s GND pad (pin 1 VBAT has no VSS pin next to it)
-- [ ] Buck: top-layer GND pour with vias joining C17/C18 GND, U2 pin 4 and C22/C23 GND (now ~6.5 mm apart), as in SLUSEA4D Figure 12-2; route FB away from L1
-- [ ] Floorplan the blocks around U1 by pin side: top edge (pins 34–46: CAN, `CHG_EN`, `AMS_OK_MCU`, `BAL_EN_N`) → CAN, SDC, CHG; right edge (18–25: BQ SPI) → STACK; bottom edge (5–10: crystal, NRST, ISENSE ADC) → ISENSE; left edge (49–56: SWD) → J4. CAN2 now sits below U1 but its MCU pins are on the top edge
-- [ ] Put the bus-side parts at the connectors: CAN TVS + termination at J1 pins 3/4 and 6/7, D3 at J1 pins 13/14, F1/D1/D2 at J1 pin 1 (`LV_IN`)
-- [ ] Board outline: still the 152.4 × 101.6 mm default; PWR, ISENSE, SDC, CHG, CAN1, J1, J3, J4 and all test points are outside it
-- [ ] Confirm the inner-layer use: BQ79600 EVM uses both inner layers as GND (BQ79600 DS §10.1.1, SLUAA16A §2.1); L3 is currently named `PWR`
-- [ ] Diff-pair rules: 120 Ω for `CAN1`/`CAN2`, 100 Ω for `COMH`/`ISO_COMH`, outer layers only
-- [ ] Keep-out on all layers under T1 between the pad rows (SLUAA16A §2.4)
-- [ ] Silkscreen: shrink designators (~0.8 mm high, 0.12 mm stroke); they overlap on the 0402 parts
-- [ ] TS/LV spacing at the transformer: measured 6.4 mm, so plan conformal coating or a slot
-- [ ] Mark TS and LV areas on the silkscreen (EV 4.3.6)
+- [x] Buck pours on Top, after SLUSEA4D §12.1 and Figure 12-2 (2026-12-12, measured on the poured copper): `BUCK_VIN` (+12V, D1 to U2.3), `BUCK_GND` (C16–C19, C22/C23, U2.4), `BUCK_SWN` (BUCK_SW, 18.9 mm²), `BUCK_VOUT` (+6V94, L1 to C22/C23, C26, U4.3, C24, U3.3), `BUCK_GND_FB` (C21, R7; extended 2026-12-14, see the LDO pours)
+  - Rule `BuckSolid`: no thermal relief on U2, L1, C15–C19, C22, C23, C26, D1, D2, U4, U3, C24, C25, C27. `ViaSolid`: none on vias. Everything else keeps the 0.254 mm relief
+  - Narrowest copper: about 0.2 mm where `BUCK_VIN` leaves U2.3 (0.5 mm pin pitch)
+- [x] LDO pours on Top, after TLV761 SBVS349D §7.5 and Figure 7-9 (2026-12-14, measured on the poured copper): `LDO50_OUT` (+5V, 67 mm²) and `LDO33_OUT` (+3V3, 62 mm²) join the tab, pin 2, the output cap and the test pad; `LDO50_GND` (96 mm²) joins U4.1, C27 and C24; `BUCK_GND_FB` (152 mm²) joins U3.1, C25, D2 and the buck feedback ground; `LDO50_GND_IN` is C26's ground.
+  - §7.5.1 also wants the input and output grounds joined only at the GND pin. Not followed: all GND pours have vias to the solid GND planes, and U4's output ground and U3's input ground share a pour (our choice: the planes stay unsplit)
+- [x] GND vias on the power pours redone in rows and grids lined up with the pads (2026-12-14, read back): 71, 0.6/0.3 mm, Top to Bottom, all touch both GND planes
+  - At the pads: at least 2 at each capacitor, regulator and TVS ground (C25/U3, C27/U4 and C19/U2 share a grid). "Several small vias right next to the IC ground", several in parallel (TI SNVA054C); multiple vias at bypass capacitors (TI SLVA959B §5.3.1)
+  - None in or under a pad: at least 0.4 mm from pad edge to via edge (our number; C21 is 0.24 mm, no room; SNVA054C: close to, never under a pad, because of solder wicking)
+  - Pitch at least 1 mm (SNVA054C and ROHM 60AN066E: 1 to 1.2 mm)
+  - Elsewhere: no point of a GND pour is more than 4 mm from a via, about λ/20 at 1 GHz (7.1 mm at εr 4.4, our calculation). 1 GHz is our assumption; [JLCPCB](https://jlcpcb.com/blog/via-stitching-in-pcb-design) gives λ/20 as the cautious limit
+- [x] Room `NECK_U7`: check switched off (2026-12-14), U7 sticks out of it on the left; `W_NECK` still applies inside it (read back)
+- [x] Rooms `CAN1`/`CAN2`: check switched off (2026-12-14). Altium made them from the CAN sheet; the ESD diodes, termination and test points sit outside them on purpose, near J1
+- [x] `DP_CAN` max uncoupled length raised from 12.7 mm (Altium default) to 30 mm (2026-12-14, read back). The pairs measure 24.2 and 22.7 mm; TCAN1042 edges are 45 ns typical, so we expect no effect (our judgement)
+- [x] `W_GND` added (2026-12-14, read back and saved); GND tracks widened from 0.25 to 0.4 mm, 0.3 mm at the U1 pins; `BUCK_VIN` repoured, 0.259 mm from the R6 GND track
+- [x] `+12V`, `+6V94` and `+5V` fully routed, 0 unrouted (checked 2026-12-14). `+5V` routed by script: 0.4 mm, long runs on Bottom, two 0.6/0.3 mm vias at U4, CAN1 and CAN2, one elsewhere. U7 is fed from under its body, so nothing crosses the COMH pair.
+- [x] `+3V3` routed by script (2026-12-15, read back): 0.4 mm, 14 vias (0.6/0.3 mm), 0 unrouted on the board. From the `LDO33_OUT` pour: one branch to U7 VIO (C42) and the analog pins (R23, C7–C10), one under U1 on Top to C6, C2, C3, with C5/C4 and R1 over Bottom, then J4, R2 and the CAN pull-ups and VIO; LED4 on its own Bottom track. VREF+/VDDA join the digital VDD only at the pour (our choice). Calculated drop to CAN2 about 6 mV at 59 mA. Full DRC not run
+- [x] COMH pair: 58 GND vias (0.6/0.3 mm, 1.0 mm apart, 0.6 mm from the pair) along both sides, from R22/R28 to U7, made with Altium's Via Shielding (one group, `VSH`), no shielding copper (2026-12-15, read back), after the TI EVM (SLUAA16A Figure 2-1, BQ79600 DS Figures 10-1 and 10-2). TI gives no spacing; the numbers are our choice. Two vias next to the U7 pins removed (0.26 and 0.34 mm from pads); they come back if the group is regenerated
+- [x] Left side moved 5 mm left, away from the power section (2026-12-15, read back): J2, T1, D4, R21/R30, C43–C46, R22/R28 with their tracks and vias, `MH1`/`MH3`, keep-outs, GND plane edges and the board edge. T1 to the nearest power copper is now 10.0 mm; GND planes still 4.56 mm from the ISO_COMH copper; J2/T1 nets and GND each one piece
+- [x] GND vias around the whole COM area (2026-12-15, read back): 49 free vias, 0.6/0.3 mm, up to 1.8 mm apart, up both sides to the top edge, as on TI's EVM. TS copper to GND 4.56 mm (rule 4 mm); T1 pads 1–3 to the inner planes 3.51 mm (was 1.6)
+- TI EVM spacing, measured on BQ79600 DS Figures 10-1 and 10-2 (our measurement, scaled on the 2.54 mm headers, about ±0.06 mm; TI gives no numbers): pair 0.30 mm wide, 0.21 mm gap; GND copper 0.2 mm from the pair; pair vias 0.46 mm centre to trace edge, 2.0 mm apart (ours 0.91 and 1.0); vias around the area 1.7–2.0 mm apart, 0.5–0.6 mm from the copper edge; inner planes end 3.45 mm from the transformer pads
+- [x] GND pour on Top (2026-12-15): polygon `GND_TOP`, rule `PAIR_TO_GND_POUR` 0.40 mm from the COM and CAN pairs (user's choice, see [Differential pairs](#differential-pairs)), the normal 0.25 mm elsewhere. Measured on the poured copper: 0.40 mm to the pairs, 0.25 mm or more to other nets, 4.03 mm to the nearest TS copper (`REGBUS_STOP` track). 0 unrouted, 0 stored violations. Full DRC not run
+- [x] GND vias over the whole board (2026-12-15): 233 free vias placed, 0.6/0.3 mm (42 removed later for silkscreen text, 191 left): 92 along the board edge, 2.5 mm apart (our choice), and 141 inside on a 5 mm grid, finer where a spot was over 4 mm from a via. 0.4 mm or more from pads. No edge row at J2/T1, J3/U8, the mounting holes and x 105–139 mm on the bottom edge (CAN2 traces). 8.1 % of the Top pour is over 4 mm from a via (worst 8.3 mm, at x 147, y 111); it was 0.9 % before the 42 were removed
+- [x] `+6V94` sense track to R5 moved to Bottom (2026-12-14): it ran on Top 0.28 mm from the `BUCK_SW` pour; TI says keep the feedback loop away from the switching trace (SLUSEA4D §12.1). Now from a via 0.4 mm from C23.2 to a via below R5, both GND planes in between
+- [x] GND: every GND pad connects to the planes, 411 GND vias, 0 unrouted GND connections (checked 2026-12-15)
+- [ ] Buck: route EN, BST, SS and FB (over 10 mil wide for BST, SS and FB, SLUSEA4D §12.1), FB and the +6V94 sense track away from BUCK_SW, then repour
+- [x] ISENSE ADC nets moved to U1 pins 9/11/13 (PC1/PC3/PA1) on the schematic and PCB, matching the firmware (checked 2026-12-11: compiled nets and PCB pads; pins 8, 10, 12 unconnected)
+- [x] `BQ_SPI_RDY` moved from U1 pin 25 (PB1) to pin 17 (PA3) in firmware, `MCU_STM32` and the PCB (2026-12-11; PCB net read back: U1.17, U7.8, R24.1; U1.25 unconnected)
+- [ ] Floorplan the blocks around U1 by pin side (edges as in the 2026-11-18 placement; U1 has been rotated since): top edge (pins 34–46: CAN, `AMS_OK_MCU`, `BAL_EN_N`) → CAN, SDC; right edge (18–25: BQ SPI) → STACK; bottom edge (5–13: crystal, NRST, ISENSE ADC on 9/11/13) → ISENSE; left edge (49–58: SWD, `CHG_EN` on pin 58) → J4, CHG. CAN2 now sits below U1 but its MCU pins are on the top edge
+- [x] J1 pinout changed on `Connectors.SchDoc` 2026-12-12 (all 16 pins read back from the saved sheet), see [J1](#j1-main-lv-connector). The J1 symbol's pins 9 and 16 were swapped on the sheet against the library; put back
+- [x] Mounting holes added 2026-12-12 (read back): four M3, 3.2 mm, non-plated, no net, free pads `MH1`–`MH4`, centres 4 mm in from each corner, 113.50 × 49.58 mm apart since 2026-12-15 (`MH1`/`MH3` move with the left edge)
+  - `MH4` (bottom right) is 3.28 mm from `R9_CAN2`'s body: a 7 mm washer (3.5 mm radius) overlaps it, so move the CAN2 block at least 1 mm left
+- [x] New J1 pinout imported into the PCB and all 16 pads read back 2026-12-12; no other pad net changed, rules, net classes and diff pairs still there
+- [x] Bus-side parts at the connectors (read back 2026-12-12: U6 3.9–8.2 mm, D3 3.8–3.9 mm, F1 5.3 mm from their J1 pins, pad edges; CAN caps and termination now follow U6): CAN TVS + termination at J1 pins 7/15 (CAN1) and 8/16 (CAN2), D3 at J1 pins 12/13, TP18 (`AMS_OK`) near Q1, F1/D1/D2 at J1 pin 1 (`LV_IN`)
+- [x] Board outline: 121.5 × 57.6 mm (left edge out 9 mm in two steps on 2026-12-15, back to the size before 2026-12-12), corners rounded to 4 mm radius, centred on the mounting holes (2026-12-12); only J3 and SW1 extend past it (SW1 0.75 mm over the right edge, intended). Was the 152.4 × 101.6 mm default; PWR, ISENSE, SDC, CHG, CAN1, J1, J3, J4 and all test points except the two on CAN2 were outside it on 2026-11-18
+- [x] Confirm the inner-layer use (2026-12-12: Int1 and Int2 both named GND; poured the same day, see GND planes): BQ79600 EVM uses both inner layers as GND (BQ79600 DS §10.1.1, SLUAA16A §2.1); L3 is currently named `PWR`
+- [x] Diff-pair rules: one rule (0.381 mm width, 0.254 mm gap) covers all four pairs now. `CAN1`/`CAN2`: 120 Ω matches the ISO 11898 cable (TCAN1042 DS); this is common practice, TI does not state a board target. `COMH`/`ISO_COMH`: TI gives no impedance, width, gap or length figure (checked 2026-12-11: BQ79600 DS §10.1.4, SLUAA16A §2.4, BQ79616 DS layout, SLVAE87B §13, SLVAEP4 §9 "minimally short, symmetrical, matching impedance"). The circuit is 51 Ω series + 1 kΩ termination + 100 pF to GND per line, about 1 Mbps (tPW_DC 250 ns half bit). The COMH pair continues from R21/R30 to T1 as `COMH_T_P`/`COMH_T_N`. Size widths with the JLCPCB impedance calculator (JLC tolerance ±10%)
+  - 2026-12-12 read back: Int2 renamed GND. Altium impedance profiles D120 (CAN) and D100 (COM). Diff-pair classes `CAN_DP` (CAN1, CAN2) and `COM_DP` (COMH, COMH_T, ISO_COMH); rules `DP_CAN` (D120) and `DP_COM` (D100) scope them (checked with Scope1Includes). Outer-layer geometry: D120 0.124 mm width / 0.203 mm gap, D100 0.215 / 0.203 mm. Both profiles still have Int1/Int2 rows ticked, so the rules allow 0.057 mm (CAN) and 0.11 mm width / 0.127 mm gap (COM) on inner layers; untick them. JLCPCB calculator cross-check not done (no width shown without sign-in)
+  - 2026-12-12 final profiles (Top/Bottom only, inner rows off): D120 0.164 mm width / 0.30 mm gap = 119.95 Ω; D100 0.241 mm / 0.25 mm = 100.04 Ω (Altium field solver, solder mask included). Read back: `DP_CAN`/`DP_COM` impedance-driven with those profiles, preferred values match; min/max fixed and read back: `DP_CAN` width 0.12/0.164/0.20 mm, gap 0.25/0.30/0.30 mm; `DP_COM` width 0.20/0.241/0.28 mm, gap 0.20/0.25/0.30 mm (min/max are a judgement band around the profile value, all above JLC 0.09 mm). Max uncoupled length 12.7 mm (default)
+- [x] COMH length: U7 stays where it is (2026-12-11). U7.13 to R21 is 32.4 mm and U7.12 to R30 30.0 mm (pad edges); BQ79600 DS §10.1.4 asks for short, straight, same-layer pairs. Accepted with an impedance-matched pair on one layer. 2026-12-12: J2, T1 and the nine parts below them moved 8 mm right; U7.13 to R21 is now 26.0 mm and U7.12 to R30 23.5 mm (pad edges, were 34.0 and 31.5 just before the move). 2026-12-15: 5 mm longer again after the move left, 31.0 and 28.5 mm (26.0 and 23.5 plus 5)
+- [x] Net labels added 2026-12-11 so width rules can name them: `LV_FUSED` (F1.2 to D1.2, Power), `BUCK_SW` (U2.5, C15.2, L1.1, Power), `COMH_T_P`/`COMH_T_N` (R21.2/R30.2, D4, T1, Stack_Interface). Then the other 17 unnamed nets: `BUCK_BST`, `BUCK_FB`, `BUCK_SS`, `BUCK_EN`, `LED1_A`–`LED4_A` (labels on pin ends, no wire), `CAN_SPLIT` (both channels), `COMH_TERM_MID`, `COMH_T_CT`, `Q1_GATE`, `Q2_GATE`, `Q2_DRAIN`, `CHG_OPTO_A`, `MCU_BOOT0`. PCB imported and read back 2026-12-11: 70 nets, none unnamed; pads on the expected nets (CAN split nets are `CAN_SPLIT_CAN1`/`CAN_SPLIT_CAN2`)
+- [x] Net class `TS` recreated (read back 2026-12-11: `TS_to_LV` scope matches `ISO_COMH_P/N`, `+5V_REGBUS`, `REGBUS_STOP`, `GND_REGBUS`). It had been removed by Import Changes. Comparator "Extra Net Classes", "Extra Differential Pairs" and "Extra Differential Pair Classes" set to Ignore Differences (saved `.PrjPcb` read back: `Type6`, `Type32`, `Type63` = 0), so Import Changes keeps PCB-only classes and pairs
+- [x] `W_NECK` and rooms `NECK_U1`/`NECK_U7` (2026-12-14): priority 1, the rules below moved down one
+- [x] Width rules (read back 2026-12-11): `W_RAILS` (`+3V3`, `+5V`, `+6V94`) 0.3/0.4/2 mm pri 1, `W_PWR_IN` (`LV_IN`, `LV_FUSED`, `+12V`) 0.5/0.6/2 mm pri 2, `W_AMS_OK` 0.5/0.6/2 mm pri 3, `Width` (All) 0.2/0.25/1 mm pri 4. Basis: IPC-2221 at 10 °C rise, ×1.5 outer / ×1.9 inner for JLC ±20 % width, IPC-6012 Class 2 minimum copper and 10 % derating. Diff pair `COMH_T` added
+- [x] Routing Layers rule for `PWR_IN` (Top/Bottom only; inner copper is 15.2 µm). Read back 2026-12-12: `PWR_IN` pri 1, `RoutingLayers` All pri 2
+- [x] Keep-outs added 2026-12-12 (read back). TI gives no size (SLUAA16A §2.4, Figure 2-1; BQ79600 DS §10.1.4, Figures 10-1 to 10-4), so the sizes are our choice:
+  - J2/T1 (reshaped like TI's 2026-12-15): x 43.3–58, y 83.1 mm to the top edge, 2 mm 45° corners at the bottom, all layers. GND on both sides. No copper, tracks or vias on Int1, Int2 and Bottom; no copper pours on Top (the pair runs there)
+  - D4, R21/R30, C43–C46, R22/R28: no copper pours on Top only. x 45.3–56, y 71–83.1 mm, bottom right corner cut out (x over 53.1, y under 72.4) so the straight part of the COMH pair and its vias are outside it (2026-12-15). The inner GND planes stay under them, as on TI's EVM (Figures 10-2, 10-3)
+  - J3/U8 TS side: top right corner from x 130.5, y 88.5 mm, no copper pours on any layer. Tracks are not blocked
+  - Mounting holes: 7 mm circles on Top and Bottom, no copper, tracks or vias
+- [x] GND planes: solid polygons `GND_INT1` and `GND_INT2` on net GND, poured 2026-12-12. Measured on the poured copper, both layers: 0.5 mm from the board edge, 4.56 mm to the nearest TS pad (T1.4, R32), 0.3 mm from the `MH3`/`MH4` hole edge, all 10 through-hole GND pads touch. Repour after routing
+- [x] `TS_to_LV` and `TS_to_LV_Creepage` scopes fixed 2026-12-12: the unnetted pads of J2, J3 and T1 counted as LV and blocked the ISO_COMH tracks. LV side is now `Not InNetClass('TS') And Not InComponent('J2') And Not InComponent('J3') And Not (Name = 'T1-5')` (read back with Scope2Includes: only the TS-side pads are left out, both GND planes still count as LV)
+- [x] Silkscreen (2026-12-15, read back): 128 labels after the user's edits, 69 top and 59 bottom, 1.0 mm / 0.15 mm or larger (JLCPCB's minimum). Top: block names and frames, power rails, LEDs, test points, CAN, SW1 and the TS / LV areas. Bottom: pin names for J1–J5 and what the board does. No label on a pad or via. Idea from the LSU boards: name functions, hide the part designators. All component designators are hidden (J5 was the last one shown)
+- [x] Full DRC (2026-12-15, Altium batch DRC on a copy, no 500 limit; creepage, differential pairs, component clearance, routing layers and via size switched on): 0 for clearance, TS to LV 4 mm clearance and creepage, shorts, unrouted, widths, differential pairs, holes, component clearance. 1115 others, after the moves below: 1069 silk to solder mask (1066 from part outlines), 28 solder mask slivers between U1 pads (0.0999 mm against 0.1 mm), 5 labels 0.20–0.25 mm from other silk (rule 0.254), 13 part outlines at the board edge (J2, J3, SW1)
+- [x] No via tenting (user's choice). 10 vias moved 0.07–0.25 mm so the solder mask between pad and via is at least 0.1 mm (C1, C4, C6, C11, C13, C14, C28_CAN1, Q1, R12_CAN1, SW2); one free GND via and 13 labels moved so no label crosses a via (2026-12-15, read back, DRC run again)
+- [ ] SW1 ON / OFF text is from the ALPS SSSS811101 datasheet drawing: check it with a multimeter on the real part
+- [x] JLCPCB rules set by script 2026-12-02: hole size 0.15–6.3 mm, hole to hole 0.45 mm, new board outline clearance 0.2 mm, new minimum annular ring 0.15 mm (pads only; J4 is 0.175 mm)
+- [x] Clearance matrix set in the dialog 2026-12-02: TH pad–track and TH pad–SMD 0.28 mm (JLC "PTH to Track" 0.28), hole row 0.3 mm (JLC inner-layer PTH hole to copper 0.3); board outline clearance confirmed 0.2 mm in every cell
+- [x] Clearance matrix: TH pad–TH pad back to 0.2 mm (J4 pads are 0.22 mm apart at 1.27 mm pitch; the JLC page has no TH pad-to-pad limit)
+- [x] Solder mask green: mask sliver rule stays 0.1 mm (JLC soldermask bridge, 1 oz, green: 0.10 mm). U1 bridge = 0.2 mm gap − 2 × 0.05 mm expansion = 0.1 mm, exactly the minimum
+- [x] TS rules 2026-12-02 (read back): net class `TS` (`ISO_COMH_P/N`, `+5V_REGBUS`, `REGBUS_STOP`, `GND_REGBUS`); `TS_to_LV` clearance 4 mm, priority 1; `TS_to_LV_Creepage` 4 mm (Electrical → Creepage Distance, internal layers ignored). 4 mm = FSG Table 5, 300–600 V, creepage coated. Closest TS to LV pad: 6.50 mm (T1.4/T1.6 to T1.3/T1.1). Unnetted TS pads (T1.5, J3.3/5/6) are outside the rules; nearest LV pad 6.50 mm / ≥ 10.3 mm
+- [x] TS/LV spacing: conformal coating chosen (2026-12-11), so FSG Table 5 300–600 V coated row applies: 3.0 mm clearance, 4.0 mm creepage (rules set to 4 mm). Closest TS–LV pad pair 7.88 mm (R32.1 to TP18.1)
+- [ ] Pick the conformal coating and note how it is applied/masked (connectors, test points); EV4.3.6: solder resist is not a coating
+  - **2026-12-12: both slots are no longer on the PCB** (present in the 00:32 read, gone at 01:15). Coated, the 4 mm rule still passes without them (closest TS–LV pads 6.5 mm, T1); removed on purpose (confirmed 2026-12-12), so the conformal coating is required
+  - Slots added 2026-12-02 (free non-plated slot pads, 2 mm wide): T1 23.3 mm, U8 21.3 mm. Computed creepage around them (shapely shortest path, pad copper outlines): T1 19.1 mm, U8 19.0 mm, both just under 20 mm. Board-wide, 303 TS–LV pad pairs are under 20 mm, most by a direct path that no slot crosses (closest R32.1 to TP18.1, 7.88 mm). Coated (4 mm) every pair passes
+- [x] TS and LV areas marked and outlined on the silkscreen, both sides (EV 4.3.6, 2026-12-15)
+- [x] J5 (UART) placed and wired on `MCU_STM32` 2026-12-12 (compiled, 0 errors)
+- [x] J5 imported and placed 2026-12-12 (pads read back: 1 GND, 2 `UART_RX`, 3 `UART_TX`; both GND planes clear its pads)
+- [ ] Set USART1 on PA9/PA10 in CubeMX
 - [ ] Check LCSC stock for SOIC-8 `TCAN1462VDRQ1` before v2
 
 Current sensor (see [Open items](#open-items)):

@@ -20,29 +20,30 @@
 <text x="270.0" y="531.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">RCC_OSC_OUT</text>
 <rect x="280.0" y="545.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="562.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PG10</text>
-<rect x="280.0" y="577.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
+<rect x="280.0" y="577.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="594.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC0</text>
-<text x="270.0" y="595.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_HI_ADC</text>
 <rect x="280.0" y="609.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="626.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC1</text>
-<text x="270.0" y="627.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_LO_ADC</text>
-<rect x="280.0" y="641.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
+<text x="270.0" y="627.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_HI_ADC</text>
+<rect x="280.0" y="641.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="658.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC2</text>
-<text x="270.0" y="659.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_SUPPLY_ADC</text>
-<rect x="280.0" y="673.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
+<rect x="280.0" y="673.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="690.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC3</text>
+<text x="270.0" y="691.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_LO_ADC</text>
 <rect x="280.0" y="705.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="722.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PA0</text>
-<rect x="280.0" y="737.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
+<rect x="280.0" y="737.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="754.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PA1</text>
+<text x="270.0" y="755.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end">ISENSE_SUPPLY_ADC</text>
 <rect x="280.0" y="769.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="786.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PA2</text>
 <rect x="280.0" y="801.0" width="50" height="26" fill="#fff4c2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="818.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">VSS</text>
 <rect x="280.0" y="833.0" width="50" height="26" fill="#fff4c2" stroke="#555b61" stroke-width="1"/>
 <text x="305.0" y="850.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">VDD</text>
-<rect x="353.0" y="882.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
+<rect x="353.0" y="882.0" width="26" height="50" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="366.0" y="911.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 366.0 907.0)">PA3</text>
+<text x="371.0" y="942.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end" transform="rotate(-90 371.0 942.0)">BQ_SPI_RDY</text>
 <rect x="385.0" y="882.0" width="26" height="50" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="398.0" y="911.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 398.0 907.0)">PA4</text>
 <text x="403.0" y="942.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end" transform="rotate(-90 403.0 942.0)">BQ_nCS</text>
@@ -62,9 +63,8 @@
 <rect x="577.0" y="882.0" width="26" height="50" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="590.0" y="911.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 590.0 907.0)">PB0</text>
 <text x="595.0" y="942.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end" transform="rotate(-90 595.0 942.0)">BQ_NFAULT</text>
-<rect x="609.0" y="882.0" width="26" height="50" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
+<rect x="609.0" y="882.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="622.0" y="911.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 622.0 907.0)">PB1</text>
-<text x="627.0" y="942.0" font-size="14" font-weight="bold" fill="#1d2329" text-anchor="end" transform="rotate(-90 627.0 942.0)">BQ_SPI_RDY</text>
 <rect x="641.0" y="882.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="654.0" y="911.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 654.0 907.0)">PB2</text>
 <rect x="673.0" y="882.0" width="26" height="50" fill="#fff4c2" stroke="#555b61" stroke-width="1"/>
@@ -91,9 +91,8 @@
 <text x="907.0" y="754.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PB14</text>
 <rect x="882.0" y="705.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="907.0" y="722.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PB15</text>
-<rect x="882.0" y="673.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
+<rect x="882.0" y="673.0" width="50" height="26" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="907.0" y="690.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC6</text>
-<text x="942.0" y="691.0" font-size="14" font-weight="bold" fill="#1d2329">CHG_EN</text>
 <rect x="882.0" y="641.0" width="50" height="26" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="907.0" y="658.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle">PC7</text>
 <text x="942.0" y="659.0" font-size="14" font-weight="bold" fill="#1d2329">AMS_OK_MCU</text>
@@ -139,8 +138,9 @@
 <text x="627.0" y="270.0" font-size="14" font-weight="bold" fill="#1d2329" transform="rotate(-90 627.0 270.0)">SYS_JTDO-SWO</text>
 <rect x="577.0" y="280.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="590.0" y="309.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 590.0 305.0)">PB4</text>
-<rect x="545.0" y="280.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
+<rect x="545.0" y="280.0" width="26" height="50" fill="#2fd35d" stroke="#555b61" stroke-width="1"/>
 <text x="558.0" y="309.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 558.0 305.0)">PB5</text>
+<text x="563.0" y="270.0" font-size="14" font-weight="bold" fill="#1d2329" transform="rotate(-90 563.0 270.0)">CHG_EN</text>
 <rect x="513.0" y="280.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
 <text x="526.0" y="309.0" font-size="11" font-weight="bold" fill="#1d2329" text-anchor="middle" transform="rotate(-90 526.0 305.0)">PB6</text>
 <rect x="481.0" y="280.0" width="26" height="50" fill="#c8cdd2" stroke="#555b61" stroke-width="1"/>
