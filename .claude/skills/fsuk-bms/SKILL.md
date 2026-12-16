@@ -16,7 +16,7 @@ description: How to work on the FSUK-BMS repo (Formula Student accumulator BMS, 
 
 ## Repo (E:\Documents\Racing\FSUK-BMS, GitHub abda-s/FSUK-BMS, main)
 - `BMS-Master/`: Altium project (`BMS-Master.PrjPcb`, `Sheets/*.SchDoc`, `BMS-Master-PCB.PcbDoc`), `README.md` (write-up; Progress/to-do at the end), `docs/`, `sim/buck/` (LTspice), `BMS-Master_Schematics.pdf` (user exports via `BMS-Master.OutJob`).
-- `BMS-Module/`: second Altium project. `Firmware/BMS-Master/`: CubeMX/CubeIDE (STM32G474RET6); `Firmware/README.md` pin table.
+- `BMS-Module/`: second Altium project. `Firmware/BMS-Master/`: CubeMX/CubeIDE (STM32G474RBT6, 128 KB flash); `Firmware/README.md` pin table.
 - `Reference Docs/` (Shared/Master/Module). Markdown copies in `Reference Docs/MD Conversions/<same path>/`: read those first.
 - `tools/pdf2md.py` (PDF to Markdown, GPU), `tools/emf2png.ps1` (schematic capture).
 

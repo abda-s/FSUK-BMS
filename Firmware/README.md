@@ -2,7 +2,7 @@
 
 | Project | MCU | Board |
 |---|---|---|
-| [`BMS-Master/`](BMS-Master/) | STM32G474RET6 (LQFP64) | [`BMS-Master`](../BMS-Master/README.md) |
+| [`BMS-Master/`](BMS-Master/) | STM32G474RBT6 (LQFP64, 128 KB flash; was RET6, see [BMS-Master README](../BMS-Master/README.md#part-change-stm32g474ret6--stm32g474rbt6-2026-12-16)) | [`BMS-Master`](../BMS-Master/README.md) |
 
 ## BMS-Master
 
@@ -12,7 +12,7 @@ open it in CubeMX to change pins, clocks or peripherals, then click
 Generate Code. Only code inside `/* USER CODE BEGIN ... */` /
 `/* USER CODE END ... */` blocks survives regeneration.
 
-![STM32G474RET6 pinout: assigned pins in green with their labels](docs/pinout.svg)
+![STM32G474RBT6 pinout: assigned pins in green with their labels](docs/pinout.svg)
 
 Drawn from `BMS-Master.ioc` and the CubeMX pin database (`docs/pinout.svg`). The same
 configuration in the CubeMX window: [`docs/cubemx-pinout.png`](docs/cubemx-pinout.png).

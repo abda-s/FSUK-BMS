@@ -40,6 +40,7 @@ sources. The Altium sheet is in brackets.
   - [LDOs (+5V, +3V3)](#ldos-5v-3v3)
   - [Power indicator LEDs](#power-indicator-leds)
 - [Connectors](#connectors) (`Connectors.SchDoc`)
+- [PCB renders](#pcb-renders)
 - [PCB trace widths](#pcb-trace-widths)
 - [Test points](#test-points)
 - [Progress](#progress): what's done and the to-do list
@@ -109,7 +110,7 @@ between them. Project options: net identifier scope **Hierarchical**,
 
 ## MCU selection: STM32G474
 
-**Chosen: STM32G474** (LQFP64). Fallback: **STM32G473**, same pins and
+**Chosen: STM32G474** (LQFP64), fitted as the STM32G474RBT6 (see [Part change](#part-change-stm32g474ret6--stm32g474rbt6-2026-12-16)). Fallback: **STM32G473**, same pins and
 features, only if the G474 is out of stock.
 
 Six other candidates also meet every must-have (verdict table below). The
@@ -192,15 +193,43 @@ none are needed (requirement 7).
 
 LQFP64: enough pins for everything above, with spares and the SWD pins.
 
+### Part change: STM32G474RET6 → STM32G474RBT6 (2026-12-16)
+
+The board was designed with the STM32G474RET6 (512 KB flash, LCSC C521608).
+On 2026-12-16 JLCPCB had 0 in stock, so U1 is now the
+**STM32G474RBT6** (LCSC C529413, 2,542 in stock, $6.37 at qty 1).
+
+- Same die, same datasheet (DS12288 covers STM32G474xB/xC/xE). Only the
+  flash size changes: 128 KB instead of 512 KB. RAM is 128 KB on both.
+- Same LQFP64 pinout: checked pin by pin in the CubeMX database
+  (`db/mcu/STM32G474R(B-C-E)Tx.xml`). No layout or routing change.
+- The other pin-compatible parts with every pin function we use were also
+  out of stock or not listed at JLC on 2026-12-16: G474RCT6, G473RCT6,
+  G473RBT6 (pre-order), G483RET6 and G484RET6 (pre-order), G471R and
+  G4A1RE (not listed). The G473RET6 (C730120, 164 in stock, $24.03) and
+  G491RET6 (C3231005, 316 in stock, $13.35) are drop-in options if 128 KB
+  runs out.
+
+Flash use, measured with `arm-none-eabi-size` on the Debug build (`-O0`,
+2026-12-16): 15,488 B flash, 1,992 B RAM. That build has only the CubeMX
+init code. Our estimate for the full firmware (BQ79600 driver, limit checks
+and fault latch, SoC, balancing, CAN1/CAN2 messages): 40–60 KB in a Debug
+build. Not measured. A CAN bootloader or float `printf` would each add a
+lot; neither is planned.
+
+Changed: CubeMX project and linker script (`STM32G474RBTX_FLASH.ld`, 128 KB),
+U1 parameters on `MCU_STM32.SchDoc`, `fab/BMS-Master-BOM.csv`. The symbol
+and footprint are unchanged (the symbol keeps the name `STM32G474RET6`).
+
 ### Schematic (`MCU_STM32.SchDoc`)
 
-![MCU_STM32.SchDoc: STM32G474RET6 with decoupling, 20 MHz SMD crystal (SX5A20, 12 pF load caps), NRST and BOOT0, every used pin labelled, balancing switch, inputs on the left and outputs and buses on the right](docs/sch/mcu.png)
+![MCU_STM32.SchDoc: STM32G474RBT6 with decoupling, 20 MHz SMD crystal (SX5A20, 12 pF load caps), NRST and BOOT0, every used pin labelled, balancing switch, inputs on the left and outputs and buses on the right](docs/sch/mcu.png)
 
 Sheet size A3. Layout follows signal flow:
 
 | Where | What |
 |---|---|
-| Middle | STM32G474RET6. Decoupling above it, crystal, NRST and BOOT0 to its left |
+| Middle | STM32G474RBT6. Decoupling above it, crystal, NRST and BOOT0 to its left |
 | Left | Inputs from other sheets: `CAN1_MCU`, `CAN2_MCU`, `ISENSE_ADC`, and the balancing switch (`BAL_EN_N`) |
 | Right | Outputs `CHG_EN` and `AMS_OK_MCU`, and the `BQ97600_SPI` and `SWD` buses, next to the pins they use |
 
@@ -231,7 +260,7 @@ AN2867 Rev 23 for the gmcrit formula, plus DS12288 Table 41 Gm = 1.5 mA/V).
 
 ### Pin configuration
 
-![STM32G474RET6 pin configuration: assigned pins in green with their labels](../Firmware/docs/pinout.svg)
+![STM32G474RBT6 pin configuration: assigned pins in green with their labels](../Firmware/docs/pinout.svg)
 
 Pins are set in the CubeMX project
 [`Firmware/BMS-Master/BMS-Master.ioc`](../Firmware/BMS-Master/BMS-Master.ioc). The
@@ -1777,6 +1806,25 @@ Sources:
 FSUK rules EV 4.3.5 (`Reference Docs/Shared/FSUK Rules/`). Part numbers and stock
 from LCSC, 2026-10-23. Images: LCSC product photos.
 
+## PCB renders
+
+![Isometric, top](docs/pcb/iso.png)
+
+| Top | Bottom |
+|---|---|
+| ![Top](docs/pcb/top.png) | ![Bottom](docs/pcb/bottom.png) |
+
+![Isometric, bottom](docs/pcb/iso-bottom.png)
+
+| Power | MCU and CAN |
+|---|---|
+| ![Power](docs/pcb/closeup-power.png) | ![MCU and CAN](docs/pcb/closeup-mcu-can.png) |
+
+KiCad 10.0.6 ray-traced renders of `BMS-Master-PCB.PcbDoc` (2026-12-15),
+imported with `kicad-cli pcb import`. Mask colour `#00704CD8` (set by hand,
+not the real mask), lights as in the KiCad 3D viewer, rendered at 2× and
+scaled down.
+
 ## PCB layout status
 
 Placement review of the per-sheet blocks (2026-11-18), measured from pad
@@ -1991,7 +2039,7 @@ library).
 - [x] Sheets tidied: boxes, titles and notes on `CAN.SchDoc` (from MCU, transceiver, bus), `Current_Sense.SchDoc` (sensor input, dividers, to MCU, sensor supply) and `Stack_Interface.SchDoc` (BQ79600-Q1 bridge, COMH filter/ESD/isolation); `Charger.SchDoc` and `AMS_SDC.SchDoc` are small and keep their notes without boxes
 - [x] `Top.SchDoc`: "Harnesses" note explaining the rule and each harness (`CAN_MCU`, `BQ97600_SPI`, `ISENSE_ADC`, `SWD`)
 - [x] Project annotated: one sequence per prefix, sheet by sheet (MCU, Power, CAN, Current_Sense, Stack_Interface, Charger, AMS_SDC), top to bottom then left to right; J1–J4 kept. C1–C46, R1–R38 (R29 removed; R36 removed later, 2026-12), U1–U8, D1–D4, Q1–Q2, SW1–SW2, F1, L1, T1, X1. CAN parts compile as `U5_CAN1`/`U5_CAN2` etc.; 127 physical parts, no duplicates
-- [x] CAN, ADC and memory checked in CubeMX and DS12288: STM32G474RET6 (512 KB flash), FDCAN1 + FDCAN2 at 500 kbit/s, ADC1 IN7/IN9/IN2 (PC1/PC3/PA1, pins 9/11/13 since 2026-12-11) with 247.5-cycle sampling, see [`Firmware/README.md`](../Firmware/README.md#settings)
+- [x] CAN, ADC and memory checked in CubeMX and DS12288: STM32G474RET6 (512 KB flash; changed to the RBT6, 128 KB, on 2026-12-16), FDCAN1 + FDCAN2 at 500 kbit/s, ADC1 IN7/IN9/IN2 (PC1/PC3/PA1, pins 9/11/13 since 2026-12-11) with 247.5-cycle sampling, see [`Firmware/README.md`](../Firmware/README.md#settings)
 - [x] 42 Celestial-library passives re-imported as EasyEDA/LCSC parts (LCSC BOM codes on every R and C)
 - [x] `MCU_STM32.SchDoc`: crystal X1 swapped to the 5032 SMD SCTF SX5A20.000F2010F30G (C5830635) with 12 pF C0G load caps C13/C14, see [Crystal](#crystal)
 - [x] Test points added (TP1–TP20, Keystone 5015), see [Test points](#test-points)
